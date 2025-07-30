@@ -4,16 +4,24 @@ import About from "../pages/About";
 import Contact from "../pages/Contact";
 import Layout from "../components/Layout";
 
-export interface AppRoute {
-  path?: string;
-  index?: boolean;
-  Component: React.ComponentType;
-  children?: AppRoute[];
-}
+export type AppRoute =
+  | {
+      path: string;
+      Component: React.ComponentType<any>;
+      children?: AppRoute[];
+      index?: false;
+    }
+  | {
+      index: true;
+      Component: React.ComponentType<any>;
+      children?: AppRoute[];
+      path?: undefined;
+    };
 
-const routes = [
+const routes: AppRoute[] = [
   {
     Component: Layout,
+    path: '',
     children: [
       { path: '/', Component: Home },
       { path: '/features', Component: Features },

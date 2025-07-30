@@ -1,13 +1,20 @@
 import Home from '../pages/Home';
 
-export interface AppRoute {
-  path?: string;
-  index?: boolean;
-  Component: React.ComponentType;
-  children?: AppRoute[];
-}
+export type AppRoute =
+  | {
+      path: string;
+      Component: React.ComponentType<any>;
+      children?: AppRoute[];
+      index?: false;
+    }
+  | {
+      index: true;
+      Component: React.ComponentType<any>;
+      children?: AppRoute[];
+      path?: undefined;
+    };
 
-const routes = [
+const routes: AppRoute[] = [
   { path: '/', Component: Home },
   // Add more routes here as needed
   // {
