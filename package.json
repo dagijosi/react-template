@@ -1,22 +1,38 @@
 {
   "name": "react-dagis",
-  "version": "1.1.4",
-  "description": "A CLI tool for generating React projects with Redux Toolkit and React Query/Redux Saga",
+  "version": "2.0.0",
+  "description": "A clean, minimal CLI for scaffolding modern React + TypeScript + Vite projects",
+  "type": "module",
   "main": "index.js",
-  "type": "module",  
   "bin": {
     "react-dagis": "./index.js"
   },
-  "dependencies": {
-    "prompts": "^2.4.1",
-    "fs-extra": "^10.0.0",
-    "child_process": "latest",
-    "path": "latest",
-    "url": "latest"
+  "files": [
+    "index.js",
+    "templates",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
   },
   "scripts": {
     "start": "node index.js"
   },
+  "dependencies": {
+    "fs-extra": "^11.4.1",
+    "prompts": "^2.4.2"
+  },
+  "keywords": [
+    "react",
+    "vite",
+    "typescript",
+    "tailwindcss",
+    "tanstack-query",
+    "zustand",
+    "cli",
+    "template",
+    "starter"
+  ],
   "author": "Dagmawi Yoseph",
   "license": "MIT"
 }
