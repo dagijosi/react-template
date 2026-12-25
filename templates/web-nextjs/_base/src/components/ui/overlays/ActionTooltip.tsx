@@ -10,10 +10,12 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/cn";
 
+export type TooltipPlacement = "top" | "bottom" | "left" | "right";
+
 export interface ActionTooltipProps {
   label: string;
   children: ReactNode;
-  placement?: "top" | "bottom";
+  placement?: TooltipPlacement;
   className?: string;
 }
 
@@ -27,7 +29,7 @@ export function ActionTooltip({
   const triggerRef = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const touchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [pos, setPos] = useState<{ top: number; left: number; side: "top" | "bottom" }>({
+  const [pos, setPos] = useState<{ top: number; left: number; side: TooltipPlacement }>({
     top: -9999,
     left: -9999,
     side: placement,
@@ -46,18 +48,34 @@ export function ActionTooltip({
     const vLeft = vv?.offsetLeft ?? 0;
 
     const tipW = tip?.offsetWidth ?? 80;
-    const tipH = tip?.offsetHeight ?? 28;
+    const tipH = tip?.offsetHeight ?? 26;
     const gap = 8;
 
-    let side = placement;
-    if (placement === "top" && rect.top - tipH - gap < vTop + 6) {
-      side = "bottom";
-    } else if (placement === "bottom" && rect.bottom + tipH + gap > vTop + vh - 6) {
-      side = "top";
+    let side: TooltipPlacement = placement;
+
+    if (placement === "top" && rect.top - tipH - gap < vTop + 6) side = "bottom";
+    else if (placement === "bottom" && rect.bottom + tipH + gap > vTop + vh - 6) side = "top";
+    else if (placement === "right" && rect.right + tipW + gap > vLeft + vw - 6) side = "left";
+    else if (placement === "left" && rect.left - tipW - gap < vLeft + 6) side = "right";
+
+    let top = 0;
+    let left = 0;
+
+    if (side === "right") {
+      top = rect.top + rect.height / 2 - tipH / 2;
+      left = rect.right + gap;
+    } else if (side === "left") {
+      top = rect.top + rect.height / 2 - tipH / 2;
+      left = rect.left - tipW - gap;
+    } else if (side === "top") {
+      top = rect.top - tipH - gap;
+      left = rect.left + rect.width / 2 - tipW / 2;
+    } else {
+      top = rect.bottom + gap;
+      left = rect.left + rect.width / 2 - tipW / 2;
     }
 
-    const top = side === "top" ? rect.top - tipH - gap : rect.bottom + gap;
-    let left = rect.left + rect.width / 2 - tipW / 2;
+    top = Math.max(vTop + 8, Math.min(top, vTop + vh - tipH - 8));
     left = Math.max(vLeft + 8, Math.min(left, vLeft + vw - tipW - 8));
 
     setPos({ top, left, side });
@@ -82,6 +100,22 @@ export function ActionTooltip({
     touchTimer.current = setTimeout(() => setOpen(false), 1800);
   };
 
+  const originMap: Record<TooltipPlacement, string> = {
+    top: "bottom center",
+    bottom: "top center",
+    left: "right center",
+    right: "left center",
+  };
+
+  const offsetInit =
+    pos.side === "right"
+      ? { x: -3, y: 0 }
+      : pos.side === "left"
+        ? { x: 3, y: 0 }
+        : pos.side === "top"
+          ? { x: 0, y: 2 }
+          : { x: 0, y: -2 };
+
   return (
     <>
       <span
@@ -103,19 +137,28 @@ export function ActionTooltip({
               <motion.div
                 ref={tipRef}
                 role="tooltip"
-                initial={{ opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.94 }}
-                transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0, scale: 0.95, ...offsetInit }}
+                animate={{
+                  opacity: 1,
+                  scale: 1,
+                  x: 0,
+                  y: 0,
+                  transition: { duration: 0.16, ease: [0.16, 1, 0.3, 1] },
+                }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.95,
+                  transition: { duration: 0.12, ease: [0.32, 0, 0.67, 0] },
+                }}
                 style={{
                   position: "fixed",
                   top: pos.top,
                   left: pos.left,
                   zIndex: 80,
-                  transformOrigin: pos.side === "top" ? "bottom center" : "top center",
+                  transformOrigin: originMap[pos.side],
                 }}
                 className={cn(
-                  "pointer-events-none whitespace-nowrap rounded-lg border border-theme-border bg-theme-text px-2 py-1 text-xs font-medium text-theme-background shadow-md",
+                  "pointer-events-none whitespace-nowrap rounded-lg border border-theme-border bg-theme-surface px-2.5 py-1 text-xs font-medium text-theme-text shadow-lg",
                   className
                 )}
               >

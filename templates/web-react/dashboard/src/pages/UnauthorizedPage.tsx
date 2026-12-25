@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/forms/Button";
 import { ROUTES } from "@/routes/routeConstants";
 
 export default function UnauthorizedPage() {

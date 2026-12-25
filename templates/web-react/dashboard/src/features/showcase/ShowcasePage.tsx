@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { FeatureGated } from "@/components/guards/FeatureGated";
+import { PageHeader } from "@/components/layout/PageHeader";
 import {
   ActionTooltip,
   Badge,
   BaseDropdown,
   Button,
-  Card,
   Checkbox,
   DeleteConfirmation,
   Drawer,
@@ -59,7 +59,7 @@ export function ShowcasePage() {
       header: "Project",
       render: (row) => (
         <div>
-          <p className="font-medium">{row.name}</p>
+          <p className="font-medium text-theme-text">{row.name}</p>
           <p className="text-xs text-theme-muted">{row.client}</p>
         </div>
       ),
@@ -124,25 +124,25 @@ export function ShowcasePage() {
   };
 
   return (
-    <div className="space-y-8 pb-10">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight">UI &amp; Architecture Showcase</h2>
-        <p className="mt-1 text-sm text-theme-muted">
-          Live playground for every primitive in{" "}
-          <code className="rounded bg-theme-icon px-1 py-0.5 text-xs">src/components/ui/</code>.
-          Toggle light/dark mode in the top header to verify semantic tokens.
-        </p>
-      </div>
+    <div className="space-y-10 pb-12">
+      <PageHeader
+        title="Components"
+        description="Live playground for every primitive in src/components/ui/. Toggle light/dark mode in the header to verify tokens."
+      />
 
-      {/* Overlays */}
-      <Card className="space-y-4">
-        <h3 className="text-sm font-semibold">1. Overlays</h3>
+      {/* Overlays — clean heading + hairline divider instead of nested cards */}
+      <section className="space-y-4 border-b border-theme-border pb-8">
+        <h3 className="text-sm font-semibold text-theme-text">1. Overlays</h3>
         <div className="flex flex-wrap items-center gap-2.5">
           <Button onClick={() => setModalOpen(true)}>Open Modal</Button>
           <Button variant="secondary" onClick={() => setDrawerOpen(true)}>
             Open Drawer
           </Button>
-          <Button variant="danger" leftIcon={<Trash2 className="h-4 w-4" />} onClick={() => setDeleteOpen(true)}>
+          <Button
+            variant="danger"
+            leftIcon={<Trash2 className="h-4 w-4" />}
+            onClick={() => setDeleteOpen(true)}
+          >
             Delete Confirm
           </Button>
           <ActionTooltip label="Tooltip with auto-flip">
@@ -175,14 +175,22 @@ export function ShowcasePage() {
             </button>
           </BaseDropdown>
         </div>
-      </Card>
+      </section>
 
       {/* Forms */}
-      <Card className="space-y-4">
-        <h3 className="text-sm font-semibold">2. Forms</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="Workspace name" placeholder="Acme Corp" helperText="Displayed in sidebar & SEO titles." />
-          <Input label="Email with error" defaultValue="bad-email" error="Enter a valid email address." />
+      <section className="space-y-4 border-b border-theme-border pb-8">
+        <h3 className="text-sm font-semibold text-theme-text">2. Forms</h3>
+        <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
+          <Input
+            label="Workspace name"
+            placeholder="Acme Corp"
+            helperText="Displayed in sidebar & SEO titles."
+          />
+          <Input
+            label="Email with error"
+            defaultValue="bad-email"
+            error="Enter a valid email address."
+          />
           <Select
             label="Role (searchable BaseDropdown)"
             options={ROLE_OPTIONS}
@@ -211,22 +219,42 @@ export function ShowcasePage() {
             </Button>
           </ActionTooltip>
         </div>
-      </Card>
+      </section>
 
       {/* Toasts */}
-      <Card className="space-y-4">
-        <h3 className="text-sm font-semibold">3. Toast System (premiumToast)</h3>
+      <section className="space-y-4 border-b border-theme-border pb-8">
+        <h3 className="text-sm font-semibold text-theme-text">3. Toast System (premiumToast)</h3>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="secondary" onClick={() => scopedToast.success("Saved: Changes synced to your workspace.")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => scopedToast.success("Saved: Changes synced to your workspace.")}
+          >
             Success
           </Button>
-          <Button size="sm" variant="secondary" onClick={() => scopedToast.error("Request failed: Server returned a 500 error while saving the project record.")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() =>
+              scopedToast.error(
+                "Request failed: Server returned a 500 error while saving the project record."
+              )
+            }
+          >
             Error (auto-split)
           </Button>
-          <Button size="sm" variant="secondary" onClick={() => scopedToast.warning("Storage is at 90% capacity")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => scopedToast.warning("Storage is at 90% capacity")}
+          >
             Warning
           </Button>
-          <Button size="sm" variant="secondary" onClick={() => scopedToast.info("New keyboard shortcut available")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => scopedToast.info("New keyboard shortcut available")}
+          >
             Info
           </Button>
           <Button
@@ -277,31 +305,33 @@ export function ShowcasePage() {
             Promise + Progress
           </Button>
         </div>
-      </Card>
+      </section>
 
       {/* Loaders & States */}
-      <Card className="space-y-5">
+      <section className="space-y-5 border-b border-theme-border pb-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">4. Loaders, Skeletons &amp; States</h3>
+          <h3 className="text-sm font-semibold text-theme-text">
+            4. Loaders, Skeletons &amp; States
+          </h3>
           <Button size="sm" variant="secondary" onClick={triggerFullscreenLoader}>
             Preview fullscreen loader
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-8 rounded-xl border border-theme-border bg-theme-background/50 p-4">
-          <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-8 rounded-2xl border border-theme-border bg-theme-surface p-5">
+          <div className="flex flex-col items-center gap-2">
             <LogoLoader variant="orbit" size="md" />
             <span className="text-xs text-theme-muted">orbit</span>
           </div>
-          <div className="flex flex-col items-center gap-1.5">
+          <div className="flex flex-col items-center gap-2">
             <LogoLoader variant="trace" size="md" />
             <span className="text-xs text-theme-muted">trace</span>
           </div>
-          <div className="flex flex-col items-center gap-1.5">
+          <div className="flex flex-col items-center gap-2">
             <LogoLoader variant="wave" size="md" />
             <span className="text-xs text-theme-muted">wave</span>
           </div>
-          <div className="flex flex-1 flex-col gap-2 min-w-[160px]">
+          <div className="flex min-w-[160px] flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-4 w-1/2" />
           </div>
@@ -311,7 +341,7 @@ export function ShowcasePage() {
           <LoadingState
             title="Loading section"
             description="Inline polite status loader"
-            className="min-h-[180px] rounded-2xl border border-theme-border"
+            className="min-h-[180px] rounded-2xl border border-theme-border bg-theme-surface"
           />
           <EmptyState
             title="No records yet"
@@ -324,12 +354,14 @@ export function ShowcasePage() {
             onRetry={() => scopedToast.success("Retrying...")}
           />
         </div>
-      </Card>
+      </section>
 
       {/* Data Display */}
-      <div className="space-y-3">
+      <section className="space-y-4 border-b border-theme-border pb-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">5. Table &amp; Responsive Pagination</h3>
+          <h3 className="text-sm font-semibold text-theme-text">
+            5. Table &amp; Responsive Pagination
+          </h3>
           <Button size="sm" variant="secondary" onClick={() => setTableLoading((v) => !v)}>
             {tableLoading ? "Show rows" : "Show skeleton"}
           </Button>
@@ -343,13 +375,15 @@ export function ShowcasePage() {
           renderMobileItem={(r) => (
             <div className="m-3 rounded-xl border border-theme-border bg-theme-surface p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-medium">{r.name}</p>
+                <p className="text-sm font-medium text-theme-text">{r.name}</p>
                 <Badge tone={STATUS_TONE[r.status]} className="capitalize">
                   {r.status}
                 </Badge>
               </div>
               <p className="mt-1 text-xs text-theme-muted">{r.client}</p>
-              <p className="mt-2 text-xs font-medium tabular-nums">${r.budget.toLocaleString()}</p>
+              <p className="mt-2 text-xs font-medium text-theme-text tabular-nums">
+                ${r.budget.toLocaleString()}
+              </p>
             </div>
           )}
           wrapMobileItem={false}
@@ -366,22 +400,23 @@ export function ShowcasePage() {
             },
           }}
         />
-      </div>
+      </section>
 
       {/* RBAC */}
-      <Card className="space-y-2">
-        <h3 className="text-sm font-semibold">6. RBAC Gating (FeatureGated)</h3>
+      <section className="space-y-2">
+        <h3 className="text-sm font-semibold text-theme-text">6. RBAC Gating (FeatureGated)</h3>
         <FeatureGated
           permission="projects.edit"
-          fallback={<p className="text-xs text-theme-muted">Hidden: missing projects.edit permission.</p>}
+          fallback={
+            <p className="text-xs text-theme-muted">Hidden: missing projects.edit permission.</p>
+          }
         >
           <p className="text-xs text-emerald-600 dark:text-emerald-400">
             Visible: current user has <code>projects.edit</code> (or wildcard/superadmin access).
           </p>
         </FeatureGated>
-      </Card>
+      </section>
 
-      {/* Overlay instances */}
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}

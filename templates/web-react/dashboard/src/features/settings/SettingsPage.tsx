@@ -1,53 +1,59 @@
 import { motion } from "motion/react";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Button } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { useTheme } from "@/hooks/useTheme";
 
 export function SettingsPage() {
   const { dark, toggle } = useTheme();
 
+  const workspaceRows = [
+    { label: "App name", value: siteConfig.name },
+    { label: "Tagline", value: siteConfig.tagline },
+    { label: "API base URL", value: siteConfig.apiBaseUrl || "Not set (using demo data)" },
+  ];
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="max-w-2xl space-y-6"
+      className="max-w-2xl space-y-8"
     >
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight">Settings</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Customize branding in <code className="rounded bg-[var(--muted)] px-1 py-0.5 text-xs">src/config/site.ts</code>{" "}
-          and theme tokens in <code className="rounded bg-[var(--muted)] px-1 py-0.5 text-xs">src/index.css</code>.
-        </p>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Customize branding in src/config/site.ts and theme tokens in src/index.css."
+      />
 
-      <Card className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium">Appearance</p>
-            <p className="text-xs text-muted-foreground">
-              Current theme: {dark ? "Dark" : "Light"}
-            </p>
+      {/* Appearance section — flat with hairline divider */}
+      <section className="space-y-3 border-b border-theme-border pb-6">
+        <h3 className="text-sm font-semibold text-theme-text">Appearance</h3>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <p className="text-sm text-theme-text">Color mode</p>
+            <p className="text-xs text-theme-muted">Current theme: {dark ? "Dark" : "Light"}</p>
           </div>
           <Button variant="secondary" size="sm" onClick={toggle}>
             Switch to {dark ? "light" : "dark"}
           </Button>
         </div>
-      </Card>
+      </section>
 
-      <Card className="divide-y p-0">
-        {[
-          { label: "App name", value: siteConfig.name },
-          { label: "Tagline", value: siteConfig.tagline },
-          { label: "API base URL", value: siteConfig.apiBaseUrl || "Not set (using demo data)" },
-        ].map((row) => (
-          <div key={row.label} className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-xs font-medium text-muted-foreground">{row.label}</span>
-            <span className="text-sm">{row.value}</span>
-          </div>
-        ))}
-      </Card>
+      {/* Workspace configuration summary */}
+      <section className="space-y-3">
+        <h3 className="text-sm font-semibold text-theme-text">Workspace configuration</h3>
+        <dl className="divide-y divide-theme-border border-y border-theme-border">
+          {workspaceRows.map((row) => (
+            <div
+              key={row.label}
+              className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <dt className="text-xs font-medium text-theme-muted">{row.label}</dt>
+              <dd className="text-sm text-theme-text">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </motion.div>
   );
 }

@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, CheckCircle2, Clock, DollarSign, FolderKanban } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import type { ProjectStatus } from "@/data/demo";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Badge, Button, Card, ErrorState, Table, type TableColumn } from "@/components/ui";
+import type { DemoProject, ProjectStatus } from "@/data/demo";
 import { projectsQueryOptions } from "@/features/projects/queries";
+import { cn } from "@/lib/cn";
 
 const STATUS_TONE: Record<ProjectStatus, "neutral" | "success" | "warning"> = {
   active: "neutral",
@@ -16,19 +16,85 @@ const STATUS_TONE: Record<ProjectStatus, "neutral" | "success" | "warning"> = {
   completed: "success",
 };
 
-export default function OverviewPage() {
-  const { data: projects = [] } = useQuery(projectsQueryOptions());
+const PROGRESS_BAR: Record<ProjectStatus, string> = {
+  active: "bg-theme-text/85",
+  review: "bg-amber-500/80",
+  completed: "bg-emerald-500/80",
+};
 
+export default function OverviewPage() {
+  const { data: projects = [], isLoading, isError, error, refetch } = useQuery(
+    projectsQueryOptions()
+  );
+
+  const total = projects.length;
   const activeCount = projects.filter((p) => p.status === "active").length;
   const reviewCount = projects.filter((p) => p.status === "review").length;
   const completedCount = projects.filter((p) => p.status === "completed").length;
   const totalBudget = projects.reduce((sum, p) => sum + p.budget, 0);
 
   const stats = [
-    { label: "Active", value: activeCount, icon: FolderKanban },
-    { label: "In Review", value: reviewCount, icon: Clock },
-    { label: "Completed", value: completedCount, icon: CheckCircle2 },
-    { label: "Total Budget", value: `$${totalBudget.toLocaleString()}`, icon: DollarSign },
+    { label: "Active", value: activeCount, meta: `of ${total} projects` },
+    { label: "In review", value: reviewCount, meta: "Awaiting sign-off" },
+    { label: "Completed", value: completedCount, meta: "Delivered" },
+    {
+      label: "Total budget",
+      value: `$${totalBudget.toLocaleString()}`,
+      meta: `Across ${total} projects`,
+    },
+  ];
+
+  const columns: TableColumn<DemoProject>[] = [
+    {
+      key: "name",
+      header: "Project",
+      render: (project) => (
+        <div className="min-w-0">
+          <p className="font-medium text-theme-text">{project.name}</p>
+          <p className="text-xs text-theme-muted">{project.client}</p>
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (project) => (
+        <Badge tone={STATUS_TONE[project.status]} className="capitalize">
+          {project.status}
+        </Badge>
+      ),
+    },
+    {
+      key: "progress",
+      header: "Progress",
+      render: (project) => (
+        <div className="flex items-center gap-2.5">
+          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-theme-icon">
+            <div
+              className={cn("h-full rounded-full", PROGRESS_BAR[project.status])}
+              style={{ width: `${project.progress}%` }}
+            />
+          </div>
+          <span className="text-xs text-theme-muted tabular-nums">{project.progress}%</span>
+        </div>
+      ),
+    },
+    {
+      key: "budget",
+      header: "Budget",
+      align: "right",
+      render: (project) => (
+        <span className="text-theme-muted tabular-nums">${project.budget.toLocaleString()}</span>
+      ),
+    },
+    {
+      key: "updatedAt",
+      header: "Updated",
+      align: "right",
+      render: (project) => (
+        <span className="text-xs text-theme-muted tabular-nums">{project.updatedAt}</span>
+      ),
+    },
   ];
 
   return (
@@ -38,22 +104,19 @@ export default function OverviewPage() {
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
       className="space-y-6"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight">Workspace overview</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Live metrics computed from the shared demo dataset via TanStack Query.
-          </p>
-        </div>
-        <Link href="/projects">
-          <Button size="sm" variant="secondary">
-            Manage projects
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Button>
-        </Link>
-      </div>
+      <PageHeader
+        title="Overview"
+        description="Portfolio health and recent project activity."
+        actions={
+          <Link href="/projects">
+            <Button size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+              View projects
+            </Button>
+          </Link>
+        }
+      />
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((stat, idx) => (
           <motion.div
             key={stat.label}
@@ -61,65 +124,58 @@ export default function OverviewPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, delay: idx * 0.03, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Card className="space-y-2 p-4">
-              <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-xs font-medium">{stat.label}</span>
-                <stat.icon className="h-4 w-4" />
-              </div>
-              <p className="text-2xl font-semibold tracking-tight">{stat.value}</p>
+            <Card className="space-y-1 p-4 sm:p-5">
+              <p className="text-xs font-medium text-theme-muted">{stat.label}</p>
+              <p className="text-2xl font-medium tracking-tight text-theme-text tabular-nums">
+                {stat.value}
+              </p>
+              <p className="text-xs text-theme-muted">{stat.meta}</p>
             </Card>
           </motion.div>
         ))}
       </section>
 
-      <Card className="overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b px-5 py-3.5">
-          <h3 className="text-sm font-medium">Recent projects</h3>
-          <span className="text-xs text-muted-foreground">{projects.length} total</span>
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-medium text-theme-text">Recent projects</h3>
+          <span className="text-xs text-theme-muted tabular-nums">{total} total</span>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b text-xs text-muted-foreground">
-                <th className="px-5 py-2.5 font-medium">Project</th>
-                <th className="px-5 py-2.5 font-medium">Client</th>
-                <th className="px-5 py-2.5 font-medium">Status</th>
-                <th className="px-5 py-2.5 font-medium">Progress</th>
-                <th className="px-5 py-2.5 text-right font-medium">Updated</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {projects.slice(0, 5).map((project) => (
-                <tr key={project.id} className="hover:bg-[var(--surface-hover)]/60">
-                  <td className="px-5 py-3 font-medium">{project.name}</td>
-                  <td className="px-5 py-3 text-muted-foreground">{project.client}</td>
-                  <td className="px-5 py-3">
-                    <Badge tone={STATUS_TONE[project.status]} className="capitalize">
-                      {project.status}
-                    </Badge>
-                  </td>
-                  <td className="px-5 py-3">
-                    <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[var(--muted)]">
-                        <div
-                          className="h-full rounded-full bg-[var(--accent)]"
-                          style={{ width: `${project.progress}%` }}
-                        />
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        {project.progress}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-5 py-3 text-right text-xs text-muted-foreground">
-                    {project.updatedAt}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+
+        {isError ? (
+          <ErrorState
+            message={error instanceof Error ? error.message : "Failed to load projects."}
+            onRetry={() => refetch()}
+          />
+        ) : (
+          <Table
+            columns={columns}
+            data={projects.slice(0, 5)}
+            getRowKey={(project) => project.id}
+            isLoading={isLoading}
+            loadingRows={5}
+            emptyTitle="No projects yet"
+            emptyMessage="Create your first project from the Projects page."
+            renderMobileItem={(project) => (
+              <div className="space-y-2.5 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-theme-text">{project.name}</p>
+                    <p className="text-xs text-theme-muted">{project.client}</p>
+                  </div>
+                  <Badge tone={STATUS_TONE[project.status]} className="shrink-0 capitalize">
+                    {project.status}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between text-xs text-theme-muted tabular-nums">
+                  <span>{project.progress}% complete</span>
+                  <span>${project.budget.toLocaleString()}</span>
+                </div>
+              </div>
+            )}
+            wrapMobileItem={false}
+          />
+        )}
+      </section>
     </motion.div>
   );
 }

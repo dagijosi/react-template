@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderKanban, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Settings, X } from "lucide-react";
+import { Component, FolderKanban, LayoutDashboard, Settings, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { Button } from "@/components/ui/Button";
-import { Logo } from "@/components/ui/Logo";
+import { ActionTooltip, Button, Logo } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
 import { useUiStore } from "@/store/ui-store";
@@ -13,6 +12,7 @@ import { useUiStore } from "@/store/ui-store";
 const NAV_ITEMS = [
   { label: "Overview", href: "/", icon: LayoutDashboard },
   { label: "Projects", href: "/projects", icon: FolderKanban },
+  { label: "Components", href: "/components", icon: Component },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
@@ -26,34 +26,53 @@ function SidebarContent({
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-1 flex-col gap-1 p-3" aria-label="Sidebar navigation">
+    <nav
+      className={cn(
+        "flex flex-1 flex-col gap-1 overflow-y-auto p-3",
+        collapsed && "items-center px-0"
+      )}
+      aria-label="Sidebar navigation"
+    >
       {NAV_ITEMS.map((item) => {
         const active = pathname === item.href;
         const Icon = item.icon;
-        return (
+        const link = (
           <Link
             key={item.href}
             href={item.href}
             onClick={onNavigate}
-            title={collapsed ? item.label : undefined}
+            aria-label={collapsed ? item.label : undefined}
             className={cn(
-              "relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150",
-              collapsed && "justify-center px-0",
+              "relative flex items-center text-sm font-medium transition-colors duration-150",
+              collapsed
+                ? "h-10 w-10 justify-center rounded-xl"
+                : "gap-2.5 rounded-lg px-2.5 py-2",
               active
-                ? "text-foreground"
-                : "text-muted-foreground hover:bg-[var(--muted)] hover:text-foreground"
+                ? "text-theme-text"
+                : "text-theme-muted hover:bg-theme-icon hover:text-theme-text"
             )}
           >
             {active && (
               <motion.span
                 layoutId="sidebar-active-pill"
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute inset-0 -z-0 rounded-lg bg-[var(--muted)]"
+                className={cn(
+                  "absolute inset-0 -z-0 border border-theme-border/80 bg-theme-icon",
+                  collapsed ? "rounded-xl" : "rounded-lg"
+                )}
               />
             )}
             <Icon className="relative z-10 h-4 w-4 shrink-0" />
             {!collapsed && <span className="relative z-10 truncate">{item.label}</span>}
           </Link>
+        );
+
+        return collapsed ? (
+          <ActionTooltip key={item.href} label={item.label} placement="right">
+            {link}
+          </ActionTooltip>
+        ) : (
+          link
         );
       })}
     </nav>
@@ -61,47 +80,47 @@ function SidebarContent({
 }
 
 export function Sidebar() {
-  const { sidebarCollapsed, mobileMenuOpen, toggleSidebar, setMobileMenuOpen } = useUiStore();
+  const { sidebarCollapsed, mobileMenuOpen, setMobileMenuOpen } = useUiStore();
 
   return (
     <>
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-[var(--surface)] transition-[width] duration-200 ease-out md:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-theme-border bg-theme-surface transition-[width] duration-200 ease-out md:flex",
           sidebarCollapsed ? "w-16" : "w-60"
         )}
       >
         <div
           className={cn(
-            "flex h-14 items-center border-b px-4",
-            sidebarCollapsed ? "justify-center px-2" : "justify-between"
+            "flex h-14 items-center border-b border-theme-border",
+            sidebarCollapsed ? "justify-center px-0" : "px-4"
           )}
         >
-          {!sidebarCollapsed && (
-            <Link href="/" className="flex items-center gap-2 truncate text-sm font-semibold tracking-tight">
-              <Logo size={24} />
+          {sidebarCollapsed ? (
+            <ActionTooltip label={siteConfig.name} placement="right">
+              <Link
+                href="/"
+                aria-label={siteConfig.name}
+                className="flex h-10 w-10 items-center justify-center rounded-xl transition-transform duration-100 active:scale-95"
+              >
+                <Logo size={28} />
+              </Link>
+            </ActionTooltip>
+          ) : (
+            <Link
+              href="/"
+              className="flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-theme-text"
+            >
+              <Logo size={26} />
               <span className="truncate">{siteConfig.name}</span>
             </Link>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            onClick={toggleSidebar}
-          >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen className="h-4 w-4" />
-            ) : (
-              <PanelLeftClose className="h-4 w-4" />
-            )}
-          </Button>
         </div>
 
         <SidebarContent collapsed={sidebarCollapsed} />
 
         {!sidebarCollapsed && (
-          <div className="border-t px-4 py-3 text-xs text-muted-foreground">
+          <div className="border-t border-theme-border px-4 py-3 text-xs text-theme-muted">
             {siteConfig.footerText}
           </div>
         )}
@@ -125,22 +144,24 @@ export function Sidebar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative flex h-full w-64 flex-col border-r bg-[var(--surface)] shadow-xl"
+              className="relative flex h-full w-64 flex-col border-r border-theme-border bg-theme-surface shadow-xl"
             >
-              <div className="flex h-14 items-center justify-between border-b px-4">
-                <span className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+              <div className="flex h-14 items-center justify-between border-b border-theme-border px-4">
+                <span className="flex items-center gap-2 text-sm font-semibold tracking-tight text-theme-text">
                   <Logo size={24} />
                   <span>{siteConfig.name}</span>
                 </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8"
-                  aria-label="Close menu"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
+                <ActionTooltip label="Close menu" placement="bottom">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-10 w-10"
+                    aria-label="Close menu"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </ActionTooltip>
               </div>
               <SidebarContent collapsed={false} onNavigate={() => setMobileMenuOpen(false)} />
             </motion.aside>
